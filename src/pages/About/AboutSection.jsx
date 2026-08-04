@@ -10,7 +10,7 @@ import Timeline from "./Timeline";
 
 export default function AboutSection() {
   return (
-    <section className="relative overflow-hidden py-36">
+    <section className="relative overflow-hidden pt-28 pb-20">
 
       {/* ================= BACKGROUND ================= */}
 
@@ -83,11 +83,11 @@ export default function AboutSection() {
         <motion.div
           variants={fadeUp}
           className="
-          mt-24
-          grid
-          lg:grid-cols-2
-          gap-24
-          items-center
+          mt-16
+grid
+lg:grid-cols-2
+gap-20
+items-center
           "
         >
 

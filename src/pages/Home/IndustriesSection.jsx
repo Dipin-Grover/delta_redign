@@ -1,121 +1,108 @@
-import React, { useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import {
-  Banknote, HeartPulse, ShoppingBag, GraduationCap,
-  Truck, Building2, Factory, UtensilsCrossed, ChevronDown, ArrowRight
-} from 'lucide-react'
-import { Link } from 'react-router-dom'
-import SectionHeader from '../../../components/ui/SectionHeader'
-import { industries } from '../../../data/index'
-import { viewportConfig, staggerContainer, fadeUp } from '../../../utils/motionVariants'
+import SectionHeader from "../../components/ui/SectionHeader";
 
-const iconMap = {
-  Banknote, HeartPulse, ShoppingBag, GraduationCap,
-  Truck, Building2, Factory, UtensilsCrossed
+import Background from "../Industries/Background";
+import CenterLogo from "../Industries/CenterLogo";
+import OrbitRing from "../Industries/OrbitRing";
+import { industries } from "../Industries/industriesData";
+import Planet from "../Industries/Planet";
+
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+
+const INNER_RADIUS = 200;
+const OUTER_RADIUS = 300;
+
+const INNER_ANGLES = [-90, 0, 90, 180];
+const OUTER_ANGLES = [-135, -45, 45, 135];
+
+function shuffle(array) {
+  const arr = [...array];
+
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+
+  return arr;
 }
 
 export default function IndustriesSection() {
-  const [expanded, setExpanded] = useState(null)
+  const [visibleIndustries, setVisibleIndustries] = useState([]);
+
+  useEffect(() => {
+    const generateIndustries = () => {
+      const shuffled = shuffle(industries);
+
+      const selected = shuffled.slice(0, 8);
+
+      const positioned = selected.map((industry, index) => ({
+        ...industry,
+        radius: index < 4 ? INNER_RADIUS : OUTER_RADIUS,
+        angle:
+          index < 4
+            ? INNER_ANGLES[index]
+            : OUTER_ANGLES[index - 4],
+      }));
+
+      setVisibleIndustries(positioned);
+    };
+
+    generateIndustries();
+
+    const interval = setInterval(generateIndustries, 5000);
+
+    return () => clearInterval(interval);
+  }, []);
 
   return (
-    <section className="section-lg" style={{ background: 'var(--bg-secondary)' }}>
-      <div className="container">
+    <section className="relative overflow-visible py-32">
+      <Background />
+
+      <div className="container mx-auto px-6">
         <SectionHeader
           eyebrow="Industries"
-          heading="Specialized in your sector"
-          description="Deep domain knowledge across industries — we understand your specific challenges and what it takes to solve them."
-          className="mb-12"
+          heading="Industries We Empower"
+          description="Building premium digital products for businesses across modern industries."
+          className="mb-24"
         />
 
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={viewportConfig}
-          variants={staggerContainer}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
+        <div
+          className="
+            relative
+            mx-auto
+            w-[760px]
+            h-[760px]
+            flex
+            items-center
+            justify-center
+          "
         >
-          {industries.map((industry) => {
-            const Icon = iconMap[industry.icon]
-            const isOpen = expanded === industry.id
+          {/* Orbit Rings */}
+          <OrbitRing radius={300} />
+          <OrbitRing radius={200} />
 
-            return (
+          {/* Center Logo */}
+          <CenterLogo />
+
+          <AnimatePresence mode="wait">
+            {visibleIndustries.map((industry) => (
               <motion.div
-                key={industry.id}
-                variants={fadeUp}
-                className="rounded-2xl overflow-hidden cursor-pointer surface"
-                style={{ boxShadow: 'var(--shadow-sm)' }}
-                onClick={() => setExpanded(isOpen ? null : industry.id)}
-                whileHover={{
-                  y: isOpen ? 0 : -3,
-                  transition: { duration: 0.2 }
+                key={`${industry.id}-${industry.angle}`}
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.8 }}
+                transition={{
+                  duration: 0.5,
+                  ease: "easeInOut",
                 }}
               >
-                {/* Card header */}
-                <div
-                  className="flex items-center justify-between p-5 gap-3 transition-all duration-300"
-                  style={{
-                    borderBottom: isOpen ? '1px solid var(--surface-border)' : '1px solid transparent',
-                  }}
-                >
-                  <div className="flex items-center gap-3">
-                    <div
-                      className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 transition-all duration-300"
-                      style={{
-                        background: isOpen ? 'var(--brand-primary)' : 'var(--brand-light)',
-                        border: '1px solid rgba(5,150,105,0.2)'
-                      }}
-                    >
-                      {Icon && (
-                        <Icon size={18} style={{ color: isOpen ? '#ffffff' : 'var(--brand-primary)' }} />
-                      )}
-                    </div>
-                    <div>
-                      <h3 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
-                        {industry.name}
-                      </h3>
-                      <span className="text-xs" style={{ color: 'var(--text-faint)' }}>{industry.count}</span>
-                    </div>
-                  </div>
-                  <ChevronDown
-                    size={16}
-                    className="flex-shrink-0 transition-transform duration-300"
-                    style={{
-                      color: 'var(--text-muted)',
-                      transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)'
-                    }}
-                  />
-                </div>
-
-                {/* Expanded content */}
-                <AnimatePresence>
-                  {isOpen && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
-                      className="overflow-hidden"
-                    >
-                      <div className="px-5 pb-5 pt-4">
-                        <p className="text-sm leading-relaxed mb-4" style={{ color: 'var(--text-muted)' }}>
-                          {industry.description}
-                        </p>
-                        <Link
-                          to="/services"
-                          className="inline-flex items-center gap-1.5 text-sm font-medium"
-                          style={{ color: 'var(--brand-primary)' }}
-                        >
-                          View solutions <ArrowRight size={13} />
-                        </Link>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                <Planet {...industry} />
               </motion.div>
-            )
-          })}
-        </motion.div>
+            ))}
+          </AnimatePresence>
+        </div>
       </div>
     </section>
-  )
+  );
 }
